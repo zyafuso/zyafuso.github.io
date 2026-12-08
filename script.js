@@ -186,11 +186,11 @@ document.addEventListener('DOMContentLoaded', function() {
             // Get current page
             const currentPage = window.location.pathname.split('/').pop();
             
-            // Toggle between project3a.html and project3b.html
-            if (currentPage === 'project3a.html') {
-                window.location.href = 'project3b.html';
-            } else if (currentPage === 'project3b.html') {
-                window.location.href = 'project3a.html';
+            // Toggle between cv_project3a.html and cv_project3b.html
+            if (currentPage === 'cv_project3a.html') {
+                window.location.href = 'cv_project3b.html';
+            } else if (currentPage === 'cv_project3b.html') {
+                window.location.href = 'cv_project3a.html';
             }
         });
     }
