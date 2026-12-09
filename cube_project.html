@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cube Project - Project Portfolio</title>
-    <meta name="description" content="Cube project in Zenji's portfolio.">
+    <meta name="description" content="An autonomous UR7e Rubik's cube solver: scan the faces, solve, and execute the moves with a servo stand and a custom gripper.">
     <link rel="stylesheet" href="./styles.css">
+    <style>
+        .cube-video {
+            height: auto;
+            aspect-ratio: 16 / 9;
+            max-height: 520px;
+            background: #111;
+        }
+    </style>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -31,7 +39,178 @@
                 <h1 class="page-title">Cube Project</h1>
             </div>
         </section>
+
+        <section class="project-content">
+            <div class="container">
+                <div class="project-container">
+                    <div class="project-intro">
+                        <h2>Autonomous Rubik's Cube Solver</h2>
+                        <p>This is my Robotics Design Project with Mateo Sulejmani. The goal was a full stack that could look at a scrambled cube, produce a solve, and have a UR7e carry that solve out. Scanning, solving, and motion each had to agree on the same cube, so the hardware was designed around a small set of poses the arm could actually reach.</p>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>The Pipeline</h3>
+                        <div class="section-description">
+                            <p>A solve runs in four stages. A camera scan records the six faces. A two-phase solver turns that color state into ordinary cube notation. A second solver rewrites those moves into the turns our setup can make: a top-face turn, a side-face turn, a bottom-face turn, and a whole-cube yaw. Those turns become a ROS 2 job queue for the UR7e and the servo under the cube. The arm and the servo then take turns, so the gripper is on the cube only while a face is being twisted.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>Holding the Cube</h3>
+                        <div class="section-description">
+                            <p>The stand locks the bottom center piece so the rest of the cube can turn around it. We pulled the center cap, left the screw exposed, and printed a horn that clamps that screw. A digital servo under the horn yaws the cube in 90° steps. An Arduino Uno drives the servo with PWM, on its own battery pack, so the arm does not have to walk around to every face.</p>
+                            <p>That choice cut the arm down to two grasps: one on the top face and one on a side face. Other faces are brought around by rotating the cube. The servo only travels 180°, so a whole-cube rotation in the solution is what presents the remaining sides. An earlier printed holder was loose on the center tile. The later horn is tighter, and the cross-shaped base keeps the servo from walking across the table when the arm twists a layer.</p>
+                        </div>
+                        <div class="gallery-grid">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/cube_stand_cad.jpg" alt="CAD of the servo, horn, and cross-shaped cube stand" class="content-image clickable-image">
+                                <p class="content-caption">Stand, servo, and horn</p>
+                            </div>
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/Mount_base.jpg" alt="3D-printed cross base with a pocket for the servo" class="content-image clickable-image">
+                                <p class="content-caption">Printed base</p>
+                            </div>
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/cube_mount_cad.jpg" alt="CAD of the printed horn that clamps the cube's center screw" class="content-image clickable-image">
+                                <p class="content-caption">Horn that grabs the center screw</p>
+                            </div>
+                        </div>
+                        <div class="gallery-grid center-two">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/IMG20251217231136.jpg" alt="Printed horn bolted to the servo, with a slotted cup for the cube screw" class="content-image clickable-image">
+                                <p class="content-caption">Printed horn on the servo</p>
+                            </div>
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/Cube_servo_mount.jpg" alt="Hiwonder 25 kg servo holding a Rubik's cube by the center screw" class="content-image clickable-image">
+                                <p class="content-caption">Cube locked to the servo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>Making a Layer Turn Predictably</h3>
+                        <div class="section-description">
+                            <p>The cube's own magnets were strong enough that a second-layer turn would sometimes slip or overshoot. Lubricant and spring tension did not settle it. Taping the inside of each corner added friction and made those turns repeatable, which matters when the gripper applies the same twist every time and cannot feel a missed click.</p>
+                        </div>
+                        <div class="gallery-grid center-two">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/cube_interface.jpg" alt="Cube with the white center cap removed and the center screw exposed" class="content-image clickable-image">
+                                <p class="content-caption">Center cap removed</p>
+                            </div>
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/magnet_dampening.jpg" alt="Cube mid-turn with tape visible on the corner pieces" class="content-image clickable-image">
+                                <p class="content-caption">Tape on the corners for a consistent turn</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>A Wider Gripper</h3>
+                        <div class="section-description">
+                            <p>The stock gripper left very little room for error when approaching the cube. We modeled longer, wider fingers with a ribbed contact face and a bolt pattern that mounts to the tool flange. The extra reach makes a slightly off approach still land on the layer. Gripper force was the tradeoff: too much torque snapped printed fingers, and the arm could also twist the stand if it closed while misaligned. Force control on the gripper would have been the next hardware fix.</p>
+                        </div>
+                        <div class="gallery-grid center-single">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/gripper_cad.jpg" alt="CAD of a long ribbed gripper finger with a mounting flange" class="content-image clickable-image">
+                                <p class="content-caption">Extended gripper finger</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>Scanning the Faces</h3>
+                        <div class="section-description">
+                            <p>The scanner is a small camera app called RubikTwoPhase Scanner. Each color is calibrated once, then each face is held up to a 3×3 grid. The center sticker has to sit in the center cell, and the face letter on screen is the orientation key, so a scanned U stays U when it is handed to the solver. Pressing a key samples the nine cells. Spacebar runs the solve. Reset clears a bad face without throwing away the calibration.</p>
+                            <p>The result is six color strings, a cube string for the two-phase solver, and a list of face turns with angles, saved to <code>cube_solution.json</code>. A six-face scan we checked by hand produced a correct solve. Scanning five faces and deducing the last one was left as a later improvement, along with a tighter color read under the lab lighting.</p>
+                        </div>
+                        <div class="gallery-grid center-two">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/cube_scanner_2.jpg" alt="Scanner aligning the R face on a 3 by 3 grid after color calibration" class="content-image clickable-image">
+                                <p class="content-caption">Calibrated colors, then the R face</p>
+                            </div>
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/Cube_scanner.jpg" alt="Scanner showing the U face grid and the six scanned color strings" class="content-image clickable-image">
+                                <p class="content-caption">All six faces recorded</p>
+                            </div>
+                        </div>
+                        <div class="gallery-grid center-single">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/Solver_sequence_genereated.jpg" alt="Terminal output of the cube string and the two-phase solution in degrees" class="content-image clickable-image">
+                                <p class="content-caption">Two-phase solution, saved as face and angle pairs</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>Turns the Robot Can Actually Make</h3>
+                        <div class="section-description">
+                            <p>A standard solution uses any face. Our arm cannot. <code>rubiks_cube_executor.py</code> keeps a coordinate model of every sticker and only accepts the moves the hardware can perform: F, U, and D, plus a whole-cube yaw written as y. Each of those can be a quarter turn, an inverse, or a half turn. Bottom-face turns that come out of the two-phase solver are rewritten into that smaller alphabet, using a yaw to bring the layer to a face the gripper can reach.</p>
+                            <p>The executor applies the sequence and can report whether the resulting faces are solved. A separate ROS 2 queue is what actually moves the robot. The intended order is arm, then servo, then arm: grasp and twist a layer, yaw the cube to the next face, then grasp again.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>Finding the Cube</h3>
+                        <div class="section-description">
+                            <p>The arm does not search for stickers at runtime. It looks for an ArUco tag whose pose is the world frame for the stand, then drives the gripper to a fixed offset from that tag. Two Logitech cameras feed a hybrid perception launch, with the target tag id set in the fusion node. The table and the cube are collision objects so a planned path cannot sweep through either one.</p>
+                            <p>Getting that pose to stay put took a calibration pass. We printed an ArUco grid, dictionary 4×4 at 60 mm, at full scale, and also used ChArUco boards to estimate the Logitech intrinsics. A RealSense would have made the cube location more stable. With the webcams, the same tag could drift enough that a grasp planned from it missed the layer.</p>
+                        </div>
+                        <div class="gallery-grid center-single">
+                            <div class="grid-item">
+                                <img src="robot_cube_solver/Media/intrinsics_calibrator_tags.jpg" alt="Printed 4 by 4 ArUco marker grid, 60 millimeter markers, used for camera calibration" class="content-image clickable-image">
+                                <p class="content-caption">ArUco grid for the Logitech calibration</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>Planning the Two Grasps</h3>
+                        <div class="section-description">
+                            <p>MoveIt plans both approaches in RViz before anything is sent to the real arm. The top grasp starts from an upright pose and ends above the cube. The side grasp is a second orientation of the same target. Early on, that second orientation failed inverse kinematics because the offset from the tag was wrong, not because the pose was unreachable. Checking the plan in RViz was how we caught those steps before they hit the cube mount.</p>
+                            <p>On the robot, the UR ROS 2 driver and the perception launch run together, with the speed slider kept low while a path is still new. The clips below are the planning view, the first real motions, a live preview of the move sequence, and a solve played at 4×.</p>
+                        </div>
+                        <div style="width: 100%; margin-bottom: 2rem;">
+                            <video class="full-width-video cube-video" controls preload="none" playsinline>
+                                <source src="robot_cube_solver/Media/IK_planning_visualizer.mp4" type="video/mp4">
+                            </video>
+                            <p class="content-caption">Inverse kinematics in RViz, from an upright start to a pose above the cube</p>
+                        </div>
+                        <div style="width: 100%; margin-bottom: 2rem;">
+                            <video class="full-width-video cube-video" controls preload="none" playsinline>
+                                <source src="robot_cube_solver/Media/arm_initial_motion_execution.mp4" type="video/mp4">
+                            </video>
+                            <p class="content-caption">First execution of a planned arm motion</p>
+                        </div>
+                        <div style="width: 100%; margin-bottom: 2rem;">
+                            <video class="full-width-video cube-video" controls preload="none" playsinline>
+                                <source src="robot_cube_solver/Media/live_move_previews.mp4" type="video/mp4">
+                            </video>
+                            <p class="content-caption">Live preview of the move sequence</p>
+                        </div>
+                        <div style="width: 100%; margin-bottom: 2rem;">
+                            <video class="full-width-video cube-video" controls preload="none" playsinline>
+                                <source src="robot_cube_solver/Media/Solve_4xspeed.mp4" type="video/mp4">
+                            </video>
+                            <p class="content-caption">Solve, played at 4×</p>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <h3>What Held the Solve Back</h3>
+                        <div class="section-description">
+                            <p>The cube location from the Logitech cameras was the least reliable part of the loop. A stiffer stand would have helped, because a firm gripper close could twist the mount even when the plan was right. Printed fingers kept breaking under gripper torque. The servo's 180° travel never became a full yaw, so whole-cube rotations in the solution had to cover the faces the servo could not present on its own. Five-face scanning and a RealSense pose were the two changes that would have made the same pipeline less dependent on a careful setup.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage" alt="">
+        <div id="caption"></div>
+    </div>
 
     <script src="./script.js"></script>
 </body>
