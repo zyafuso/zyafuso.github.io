@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cube Project - Project Portfolio</title>
+    <title>Robotic Cube Solver - Project Portfolio</title>
     <meta name="description" content="An autonomous UR7e Rubik's cube solver: scan the faces, solve, and execute the moves with a servo stand and a custom gripper.">
     <link rel="stylesheet" href="./styles.css">
     <style>
         .cube-video {
+            display: block;
+            width: 100%;
+            max-width: 360px;
             height: auto;
-            aspect-ratio: 16 / 9;
-            max-height: 520px;
+            aspect-ratio: 9 / 16;
+            margin: 0 auto;
+            border-radius: 12px;
             background: #111;
         }
     </style>
@@ -36,7 +40,7 @@
     <main class="main-content">
         <section class="page-header">
             <div class="header-content">
-                <h1 class="page-title">Cube Project</h1>
+                <h1 class="page-title">Robotic Cube Solver</h1>
             </div>
         </section>
 
@@ -46,6 +50,13 @@
                     <div class="project-intro">
                         <h2>Autonomous Rubik's Cube Solver</h2>
                         <p>This is my Robotics Design Project with Mateo Sulejmani. The goal was a full stack that could look at a scrambled cube, produce a solve, and have a UR7e carry that solve out. Scanning, solving, and motion each had to agree on the same cube, so the hardware was designed around a small set of poses the arm could actually reach.</p>
+                    </div>
+
+                    <div class="content-section">
+                        <video class="full-width-video cube-video" controls preload="metadata" playsinline>
+                            <source src="robot_cube_solver/Media/20move_8xspeed.mp4" type="video/mp4">
+                        </video>
+                        <p class="content-caption">A 20-move solve at 8×. The servo is not used in this run: the arm makes every turn itself while the cube sits on the stand.</p>
                     </div>
 
                     <div class="content-section">
@@ -145,7 +156,7 @@
                         <h3>Turns the Robot Can Actually Make</h3>
                         <div class="section-description">
                             <p>A standard solution uses any face. Our arm cannot. <code>rubiks_cube_executor.py</code> keeps a coordinate model of every sticker and only accepts the moves the hardware can perform: F, U, and D, plus a whole-cube yaw written as y. Each of those can be a quarter turn, an inverse, or a half turn. Bottom-face turns that come out of the two-phase solver are rewritten into that smaller alphabet, using a yaw to bring the layer to a face the gripper can reach.</p>
-                            <p>The executor applies the sequence and can report whether the resulting faces are solved. A separate ROS 2 queue is what actually moves the robot. The intended order is arm, then servo, then arm: grasp and twist a layer, yaw the cube to the next face, then grasp again.</p>
+                            <p>The executor applies the sequence and can report whether the resulting faces are solved. A separate ROS 2 queue is what actually moves the robot. The intended order is arm, then servo, then arm: grasp and twist a layer, yaw the cube to the next face, then grasp again. The 20-move solve at the top of this page leaves the servo out: the arm makes every turn itself, gripping from the top and from the side.</p>
                         </div>
                     </div>
 
@@ -167,7 +178,7 @@
                         <h3>Planning the Two Grasps</h3>
                         <div class="section-description">
                             <p>MoveIt plans both approaches in RViz before anything is sent to the real arm. The top grasp starts from an upright pose and ends above the cube. The side grasp is a second orientation of the same target. Early on, that second orientation failed inverse kinematics because the offset from the tag was wrong, not because the pose was unreachable. Checking the plan in RViz was how we caught those steps before they hit the cube mount.</p>
-                            <p>On the robot, the UR ROS 2 driver and the perception launch run together, with the speed slider kept low while a path is still new. The clips below are the planning view, the first real motions, a live preview of the move sequence, and a solve played at 4×.</p>
+                            <p>On the robot, the UR ROS 2 driver and the perception launch run together, with the speed slider kept low while a path is still new. The clips below are the planning view, the first real motions, and a live preview of the move sequence.</p>
                         </div>
                         <div style="width: 100%; margin-bottom: 2rem;">
                             <video class="full-width-video cube-video" controls preload="none" playsinline>
@@ -187,18 +198,12 @@
                             </video>
                             <p class="content-caption">Live preview of the move sequence</p>
                         </div>
-                        <div style="width: 100%; margin-bottom: 2rem;">
-                            <video class="full-width-video cube-video" controls preload="none" playsinline>
-                                <source src="robot_cube_solver/Media/Solve_4xspeed.mp4" type="video/mp4">
-                            </video>
-                            <p class="content-caption">Solve, played at 4×</p>
-                        </div>
                     </div>
 
                     <div class="content-section">
                         <h3>What Held the Solve Back</h3>
                         <div class="section-description">
-                            <p>The cube location from the Logitech cameras was the least reliable part of the loop. A stiffer stand would have helped, because a firm gripper close could twist the mount even when the plan was right. Printed fingers kept breaking under gripper torque. The servo's 180° travel never became a full yaw, so whole-cube rotations in the solution had to cover the faces the servo could not present on its own. Five-face scanning and a RealSense pose were the two changes that would have made the same pipeline less dependent on a careful setup.</p>
+                            <p>The cube pose from the Logitech cameras was the least reliable part of the loop. A stiffer stand would have helped, because a firm gripper close could twist the mount even when the plan was right. Printed fingers kept breaking under gripper torque. The servo's 180° travel never became a full yaw, so whole-cube rotations in the solution had to cover the faces the servo could not present on its own. This could have been easily fixed by using a full rotation servo motor. Instead, the arm compensates with the full cube yaw rotation. Additionally, Five-face scanning and a RealSense pose for more accuracy were two big changes that would have made the same pipeline less dependent on a careful setup.</p>
                         </div>
                     </div>
                 </div>
